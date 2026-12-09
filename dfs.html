@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DFS — Tìm kiếm theo chiều sâu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="algo-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a class="home-link" href="index.html">← Trang chủ</a>
+        <h1 class="page-title">DFS — Tìm kiếm theo chiều sâu (Call Stack LIFO)</h1>
+      </div>
+      <nav class="nav-pills" aria-label="Chuyển thuật toán">
+        <a class="nav-pill" href="bfs.html">BFS</a>
+        <a class="nav-pill active" href="dfs.html">DFS</a>
+        <a class="nav-pill" href="dijkstra.html">Dijkstra</a>
+        <a class="nav-pill" href="astar.html">A*</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Input, Output, Pseudocode -->
+    <div class="col-left">
+      <section class="card">
+        <div class="card-header">
+          <h2>Nhập Input</h2>
+          <div class="btn-group">
+            <button type="button" class="btn btn-sm" id="btnSample1">Mẫu 1</button>
+            <button type="button" class="btn btn-sm" id="btnSample2">Mẫu 2</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <label for="directedSelect" class="form-label" style="margin:0;">Loại đồ thị:</label>
+            <select id="directedSelect" class="select-input">
+              <option value="false" selected>Đồ thị vô hướng</option>
+              <option value="true">Đồ thị có hướng</option>
+            </select>
+          </div>
+
+          <label for="graphInput" class="form-label">Dòng đầu: <code>n m s</code> — Tiếp theo <code>m</code> dòng: <code>u v</code></label>
+          <textarea id="graphInput" class="graph-textarea" spellcheck="false"></textarea>
+          <p class="input-hint">
+            <code>n</code> số đỉnh, <code>m</code> số cạnh, <code>s</code> đỉnh bắt đầu.
+          </p>
+          <div id="inputError" class="error-box hidden"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Mã giả DFS (Đệ quy)</h2>
+        </div>
+        <div class="card-body">
+          <pre id="pseudocode" class="pseudocode"><span class="code-line" data-line="1">Algorithm DFS(u):</span>
+<span class="code-line" data-line="2">    visited[u] = true; print(u)</span>
+<span class="code-line" data-line="3">    for each v in adj[u]:</span>
+<span class="code-line" data-line="4">        if not visited[v]:</span>
+<span class="code-line" data-line="5">            DFS(v)</span>
+<span class="code-line" data-line="6">// Quay lui (Backtrack) khỏi u</span></pre>
+        </div>
+      </section>
+    </div>
+
+    <!-- Center Column: Graph Visualization + Live Call Stack -->
+    <div class="col-center">
+      <section class="card card-graph">
+        <div class="card-header">
+          <h2>Minh họa Đồ thị</h2>
+          <div class="legend">
+            <span class="legend-item"><span class="legend-dot unvisited"></span>Chưa thăm</span>
+            <span class="legend-item"><span class="legend-dot discovered"></span>Trên Stack</span>
+            <span class="legend-item"><span class="legend-dot current"></span>Đang xét</span>
+            <span class="legend-item"><span class="legend-dot processed"></span>Đã quay lui</span>
+          </div>
+        </div>
+        <div class="card-body graph-card-body">
+          <div class="graph-wrap">
+            <svg id="graphSvg" viewBox="0 0 600 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Đồ thị DFS"></svg>
+          </div>
+        </div>
+        <div class="playback-bar">
+          <div class="playback-controls">
+            <button type="button" class="btn btn-sm" id="btnFirst" title="Bước đầu">⏮ Đầu</button>
+            <button type="button" class="btn btn-sm" id="btnPrev" title="Bước trước">◀ Trước</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnPlay">▶ Tự động</button>
+            <button type="button" class="btn btn-sm" id="btnNext" title="Bước tiếp">Tiếp ▶</button>
+            <button type="button" class="btn btn-sm" id="btnLast" title="Bước cuối">Cuối ⏭</button>
+          </div>
+          <div class="playback-meta">
+            <span id="stepCounter">Bước 0 / 0</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card card-ds">
+        <div class="card-body">
+          <div class="ds-box">
+            <div class="ds-title">
+              <span>Ngăn xếp LIFO (Call Stack)</span>
+              <span>Đáy → ... ← Top (Đỉnh Stack)</span>
+            </div>
+            <div id="stackView" class="ds-items"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Step Log + Vertex State Table -->
+    <div class="col-right">
+      <section class="card card-log">
+        <div class="card-header">
+          <h2>Các bước thực hiện</h2>
+          <span class="header-hint">Nhấp bước để xem</span>
+        </div>
+        <div class="card-body log-card-body">
+          <div id="stepLog" class="step-log"></div>
+        </div>
+      </section>
+
+      <section class="card card-state">
+        <div class="card-header">
+          <h2>Bảng trạng thái các đỉnh</h2>
+        </div>
+        <div class="card-body state-card-body">
+          <table class="state-table">
+            <thead>
+              <tr>
+                <th>Đỉnh</th>
+                <th>visited[]</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="stateTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/dfs.js"></script>
+</body>
+</html>

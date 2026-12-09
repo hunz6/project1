@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dijkstra — Đường đi ngắn nhất</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="algo-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a class="home-link" href="index.html">← Trang chủ</a>
+        <h1 class="page-title">Dijkstra — Đường đi ngắn nhất (Min-Heap PQ)</h1>
+      </div>
+      <nav class="nav-pills" aria-label="Chuyển thuật toán">
+        <a class="nav-pill" href="bfs.html">BFS</a>
+        <a class="nav-pill" href="dfs.html">DFS</a>
+        <a class="nav-pill active" href="dijkstra.html">Dijkstra</a>
+        <a class="nav-pill" href="astar.html">A*</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Input, Output, Pseudocode -->
+    <div class="col-left">
+      <section class="card">
+        <div class="card-header">
+          <h2>Nhập Input</h2>
+          <div class="btn-group">
+            <button type="button" class="btn btn-sm" id="btnSample1">Mẫu 1</button>
+            <button type="button" class="btn btn-sm" id="btnSample2">Mẫu 2</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <label for="directedSelect" class="form-label" style="margin:0;">Loại đồ thị:</label>
+            <select id="directedSelect" class="select-input">
+              <option value="false" selected>Đồ thị vô hướng</option>
+              <option value="true">Đồ thị có hướng</option>
+            </select>
+          </div>
+
+          <label for="graphInput" class="form-label">Dòng đầu: <code>n m s</code> — Tiếp theo <code>m</code> dòng: <code>u v w</code></label>
+          <textarea id="graphInput" class="graph-textarea" spellcheck="false"></textarea>
+          <p class="input-hint">
+            <code>w &ge; 0</code> là trọng số cạnh không âm.
+          </p>
+          <div id="inputError" class="error-box hidden"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Mã giả Dijkstra</h2>
+        </div>
+        <div class="card-body">
+          <pre id="pseudocode" class="pseudocode"><span class="code-line" data-line="1">d[1..n] = ∞; parent[1..n] = null; d[s] = 0</span>
+<span class="code-line" data-line="2">PQ.push((0, s))</span>
+<span class="code-line" data-line="3">while PQ is not empty:</span>
+<span class="code-line" data-line="4">    (du, u) = PQ.pop_min()</span>
+<span class="code-line" data-line="5">    if du &gt; d[u]: continue</span>
+<span class="code-line" data-line="6">    for each (v, w) in adj[u]:</span>
+<span class="code-line" data-line="7">        if d[u] + w &lt; d[v]:</span>
+<span class="code-line" data-line="8">            d[v] = d[u] + w; parent[v] = u</span>
+<span class="code-line" data-line="9">            PQ.push((d[v], v))</span></pre>
+        </div>
+      </section>
+    </div>
+
+    <!-- Center Column: Graph Visualization + Live Min-Heap PQ -->
+    <div class="col-center">
+      <section class="card card-graph">
+        <div class="card-header">
+          <h2>Minh họa Đồ thị</h2>
+          <div class="legend">
+            <span class="legend-item"><span class="legend-dot unvisited"></span>Chưa tới</span>
+            <span class="legend-item"><span class="legend-dot discovered"></span>Trong PQ</span>
+            <span class="legend-item"><span class="legend-dot current"></span>Đang xét</span>
+            <span class="legend-item"><span class="legend-dot processed"></span>Đã chốt</span>
+          </div>
+        </div>
+        <div class="card-body graph-card-body">
+          <div class="graph-wrap">
+            <svg id="graphSvg" viewBox="0 0 600 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Đồ thị Dijkstra"></svg>
+          </div>
+        </div>
+        <div class="playback-bar">
+          <div class="playback-controls">
+            <button type="button" class="btn btn-sm" id="btnFirst" title="Bước đầu">⏮ Đầu</button>
+            <button type="button" class="btn btn-sm" id="btnPrev" title="Bước trước">◀ Trước</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnPlay">▶ Tự động</button>
+            <button type="button" class="btn btn-sm" id="btnNext" title="Bước tiếp">Tiếp ▶</button>
+            <button type="button" class="btn btn-sm" id="btnLast" title="Bước cuối">Cuối ⏭</button>
+          </div>
+          <div class="playback-meta">
+            <span id="stepCounter">Bước 0 / 0</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card card-ds">
+        <div class="card-body">
+          <div class="ds-box">
+            <div class="ds-title">
+              <span>Hàng đợi ưu tiên Min-Heap PQ (cặp (d, đỉnh))</span>
+              <span>Min (Top) ở bên trái</span>
+            </div>
+            <div id="pqView" class="ds-items"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Step Log + Vertex State Table -->
+    <div class="col-right">
+      <section class="card card-log">
+        <div class="card-header">
+          <h2>Các bước thực hiện</h2>
+          <span class="header-hint">Nhấp bước để xem</span>
+        </div>
+        <div class="card-body log-card-body">
+          <div id="stepLog" class="step-log"></div>
+        </div>
+      </section>
+
+      <section class="card card-state">
+        <div class="card-header">
+          <h2>Bảng trạng thái các đỉnh</h2>
+        </div>
+        <div class="card-body state-card-body">
+          <table class="state-table">
+            <thead>
+              <tr>
+                <th>Đỉnh</th>
+                <th>d[]</th>
+                <th>parent[]</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="stateTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/dijkstra.js"></script>
+</body>
+</html>
